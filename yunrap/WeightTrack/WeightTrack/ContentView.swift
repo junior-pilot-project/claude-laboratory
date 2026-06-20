@@ -2,6 +2,9 @@ import SwiftUI
 
 struct ContentView: View {
     @StateObject private var bluetooth = BluetoothManager()
+    @State private var showAssignment = false
+    @State private var showFirstTimeSetup = false
+    @State private var firstTimeReading: WeightReading? = nil
 
     var body: some View {
         TabView {
@@ -14,8 +17,39 @@ struct ContentView: View {
                 .tabItem {
                     Label("기록", systemImage: "calendar")
                 }
+
+            PeopleSettingsView(bluetooth: bluetooth)
+                .tabItem {
+                    Label("사람", systemImage: "person.2")
+                }
         }
         .preferredColorScheme(.dark)
+        .sheet(isPresented: $showAssignment) {
+            AssignmentView(bluetooth: bluetooth, people: bluetooth.people) {
+                showAssignment = false
+            }
+        }
+        .onAppear {
+            if !bluetooth.unassignedReadings.isEmpty && !bluetooth.people.isEmpty {
+                showAssignment = true
+            }
+        }
+        .onChange(of: bluetooth.stableReading) { reading in
+            guard let reading = reading else { return }
+            if bluetooth.people.isEmpty {
+                firstTimeReading = reading
+                showFirstTimeSetup = true
+            }
+        }
+        .sheet(isPresented: $showFirstTimeSetup) {
+            if let reading = firstTimeReading {
+                FirstTimeSetupView(reading: reading) { person in
+                    bluetooth.addPerson(person)
+                    bluetooth.assign(reading: reading, to: person)
+                    showFirstTimeSetup = false
+                }
+            }
+        }
     }
 
     private var liveTab: some View {
