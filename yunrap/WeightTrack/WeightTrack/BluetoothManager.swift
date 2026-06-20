@@ -7,17 +7,46 @@ class BluetoothManager: NSObject, ObservableObject {
     @Published var liveReading: WeightReading?
     @Published var stableReading: WeightReading?
     @Published var history: [WeightReading] = []
+    @Published var people: [Person] = []
     @Published var isScanning = false
     @Published var bluetoothState: CBManagerState = .unknown
 
     private var centralManager: CBCentralManager!
     private let store = WeightStore()
+    private let personStore = PersonStore()
+    private var didRecordCurrentSession = false
+
+    var unassignedReadings: [WeightReading] {
+        history.filter { $0.personId == nil }
+    }
+
+    func assign(reading: WeightReading, to person: Person) {
+        guard let index = history.firstIndex(where: { $0.id == reading.id }) else { return }
+        history[index].personId = person.id
+        store.save(history)
+    }
+
+    func deleteReading(_ reading: WeightReading) {
+        history.removeAll { $0.id == reading.id }
+        store.save(history)
+    }
+
+    func addPerson(_ person: Person) {
+        people.append(person)
+        personStore.save(people)
+    }
+
+    func deletePerson(at offsets: IndexSet) {
+        people.remove(atOffsets: offsets)
+        personStore.save(people)
+    }
 
     private let scaleServiceUUID = CBUUID(string: "0000181D-0000-1000-8000-00805F9B34FB")
 
     override init() {
         super.init()
         history = store.load()
+        people = personStore.load()
         centralManager = CBCentralManager(
             delegate: self,
             queue: DispatchQueue.global(qos: .userInitiated),
@@ -112,6 +141,7 @@ class BluetoothManager: NSObject, ObservableObject {
         let weightRemoved = (controlByte & 0x80) != 0
 
         if weightRemoved {
+            didRecordCurrentSession = false
             DispatchQueue.main.async { self.liveReading = nil }
             return
         }
@@ -131,7 +161,8 @@ class BluetoothManager: NSObject, ObservableObject {
 
         DispatchQueue.main.async {
             self.liveReading = reading
-            if isStabilized {
+            if isStabilized && !self.didRecordCurrentSession {
+                self.didRecordCurrentSession = true
                 self.stableReading = reading
                 self.history.insert(reading, at: 0)
                 self.store.save(self.history)

@@ -6,11 +6,14 @@ struct WeightReading: Identifiable, Equatable, Codable {
     let isStabilized: Bool
     let timestamp: Date
 
-    init(weight: Double, isStabilized: Bool, timestamp: Date) {
+    var personId: UUID?
+
+    init(weight: Double, isStabilized: Bool, timestamp: Date, personId: UUID? = nil) {
         self.id = UUID()
         self.weight = weight
         self.isStabilized = isStabilized
         self.timestamp = timestamp
+        self.personId = personId
     }
 
     var formattedWeight: String {
