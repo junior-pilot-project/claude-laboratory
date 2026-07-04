@@ -3,8 +3,16 @@ import SwiftUI
 struct PeopleSettingsView: View {
     @ObservedObject var bluetooth: BluetoothManager
     @State private var showAddSheet = false
+    @State private var showOldAssignment = false
     @State private var newName = ""
     @State private var selectedColor = "blue"
+
+    private var oldUnassignedCount: Int {
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: Date())
+        let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+        return bluetooth.history.filter { $0.personId == nil && $0.timestamp < yesterday }.count
+    }
 
     var body: some View {
         ZStack {
@@ -12,6 +20,12 @@ struct PeopleSettingsView: View {
 
             VStack(spacing: 0) {
                 header
+
+                if oldUnassignedCount > 0 {
+                    oldUnassignedBanner
+                        .padding(.horizontal, 16)
+                        .padding(.bottom, 12)
+                }
 
                 if bluetooth.people.isEmpty {
                     emptyState
@@ -26,6 +40,30 @@ struct PeopleSettingsView: View {
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showAddSheet) {
             addPersonSheet
+        }
+        .sheet(isPresented: $showOldAssignment) {
+            AssignmentView(bluetooth: bluetooth, people: bluetooth.people, showAll: true) {
+                showOldAssignment = false
+            }
+        }
+    }
+
+    private var oldUnassignedBanner: some View {
+        Button(action: { showOldAssignment = true }) {
+            HStack(spacing: 10) {
+                Image(systemName: "exclamationmark.circle.fill")
+                    .foregroundColor(.orange)
+                Text("오래된 미배정 기록 \(oldUnassignedCount)건")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundColor(.white)
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 12))
+                    .foregroundColor(.gray)
+            }
+            .padding(14)
+            .background(Color.orange.opacity(0.1))
+            .clipShape(RoundedRectangle(cornerRadius: 12))
         }
     }
 

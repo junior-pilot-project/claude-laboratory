@@ -3,12 +3,16 @@ import SwiftUI
 struct AssignmentView: View {
     @ObservedObject var bluetooth: BluetoothManager
     let people: [Person]
+    var showAll: Bool = false
     let onDone: () -> Void
 
     private let calendar = Calendar.current
 
-    // 오늘과 어제의 미배정 기록만 표시
+    // 기본: 오늘과 어제의 미배정 기록만 표시. showAll이면 전체 미배정 기록 표시
     private var unassigned: [WeightReading] {
+        guard !showAll else {
+            return bluetooth.history.filter { $0.personId == nil }
+        }
         let today = calendar.startOfDay(for: Date())
         let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
         return bluetooth.history.filter {
@@ -73,7 +77,9 @@ struct AssignmentView: View {
             Image(systemName: "info.circle")
                 .foregroundColor(.orange)
                 .font(.system(size: 14))
-            Text("오늘과 전날 기록만 표시됩니다. 이틀이 지난 미배정 기록은 자동으로 제외됩니다.")
+            Text(showAll
+                 ? "미배정 기록 전체가 표시됩니다."
+                 : "오늘과 전날 기록만 표시됩니다. 이틀이 지난 미배정 기록은 '사람' 탭에서 확인할 수 있습니다.")
                 .font(.system(size: 12))
                 .foregroundColor(.gray)
                 .fixedSize(horizontal: false, vertical: true)
@@ -125,7 +131,10 @@ struct UnassignedRow: View {
         } else if calendar.isDateInYesterday(reading.timestamp) {
             return "전날"
         }
-        return ""
+        let formatter = DateFormatter()
+        formatter.dateFormat = "M월 d일"
+        formatter.locale = Locale(identifier: "ko_KR")
+        return formatter.string(from: reading.timestamp)
     }
 
     var body: some View {
