@@ -5,6 +5,10 @@ struct ContentView: View {
     @State private var showAssignment = false
     @State private var showFirstTimeSetup = false
     @State private var firstTimeReading: WeightReading? = nil
+    @AppStorage("backgroundNoticeSnoozedUntil") private var backgroundNoticeSnoozedUntil: Double = 0
+    @State private var showBackgroundNotice = false
+    @AppStorage("hasSeenSetupGuide") private var hasSeenSetupGuide = false
+    @State private var showSetupGuide = false
 
     var body: some View {
         TabView {
@@ -33,6 +37,35 @@ struct ContentView: View {
             if !bluetooth.unassignedReadings.isEmpty && !bluetooth.people.isEmpty {
                 showAssignment = true
             }
+            if !hasSeenSetupGuide {
+                showSetupGuide = true
+            } else if Date().timeIntervalSince1970 > backgroundNoticeSnoozedUntil {
+                showBackgroundNotice = true
+            }
+        }
+        .sheet(isPresented: $showSetupGuide, onDismiss: {
+            hasSeenSetupGuide = true
+            if Date().timeIntervalSince1970 > backgroundNoticeSnoozedUntil {
+                showBackgroundNotice = true
+            }
+        }) {
+            SetupGuideView {
+                showSetupGuide = false
+            }
+        }
+        .sheet(isPresented: $showBackgroundNotice) {
+            BackgroundNoticeView(
+                onConfirm: {
+                    // 영구 숨김
+                    backgroundNoticeSnoozedUntil = Date.distantFuture.timeIntervalSince1970
+                    showBackgroundNotice = false
+                },
+                onSnooze: {
+                    // 30일 후 다시 표시
+                    backgroundNoticeSnoozedUntil = Date().addingTimeInterval(30 * 24 * 3600).timeIntervalSince1970
+                    showBackgroundNotice = false
+                }
+            )
         }
         .onChange(of: bluetooth.stableReading) { reading in
             guard let reading = reading else { return }
@@ -202,6 +235,90 @@ struct HistoryRow: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
+    }
+}
+
+// MARK: - Background Notice
+
+struct BackgroundNoticeView: View {
+    let onConfirm: () -> Void
+    let onSnooze: () -> Void
+
+    var body: some View {
+        ZStack {
+            Color.black.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                Spacer()
+
+                VStack(spacing: 24) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: 52))
+                        .foregroundColor(.orange)
+
+                    VStack(spacing: 10) {
+                        Text("앱을 완전히 종료하지 마세요")
+                            .font(.system(size: 22, weight: .bold, design: .rounded))
+                            .foregroundColor(.white)
+                            .multilineTextAlignment(.center)
+
+                        Text("앱을 스와이프해서 완전히 끄면\n체중계 신호를 받을 수 없습니다.")
+                            .font(.system(size: 15))
+                            .foregroundColor(.gray)
+                            .multilineTextAlignment(.center)
+                            .lineSpacing(4)
+                    }
+
+                    VStack(spacing: 12) {
+                        noticeRow(icon: "checkmark.circle.fill", color: .green,
+                                  text: "홈 화면으로만 나가기 → 백그라운드에서 자동 측정")
+                        noticeRow(icon: "xmark.circle.fill", color: .red,
+                                  text: "앱 스와이프 종료 → 체중 측정 불가")
+                    }
+                    .padding(16)
+                    .background(Color.white.opacity(0.05))
+                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                }
+                .padding(.horizontal, 24)
+
+                Spacer()
+
+                VStack(spacing: 12) {
+                    Button(action: onConfirm) {
+                        Text("이해했어요")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.black)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                    }
+
+                    Button(action: onSnooze) {
+                        Text("한달동안 보지않기")
+                            .font(.system(size: 14))
+                            .foregroundColor(.gray)
+                    }
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 40)
+            }
+        }
+        .preferredColorScheme(.dark)
+    }
+
+    private func noticeRow(icon: String, color: Color, text: String) -> some View {
+        HStack(spacing: 12) {
+            Image(systemName: icon)
+                .foregroundColor(color)
+                .font(.system(size: 18))
+                .frame(width: 24)
+            Text(text)
+                .font(.system(size: 14))
+                .foregroundColor(.white.opacity(0.85))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer()
+        }
     }
 }
 

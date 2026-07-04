@@ -17,6 +17,7 @@
 		E2F3A4B5C6D7E8F9A0B1C2D3 /* AssignmentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3F4A5B6C7D8E9F0A1B2C3D4 /* AssignmentView.swift */; };
 		E4F5A6B7C8D9E0F1A2B3C4D5 /* PeopleSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5F6A7B8C9D0E1F2A3B4C5D6 /* PeopleSettingsView.swift */; };
 		F1A2B3C4D5E6F7A8B9C0D1E2 /* FirstTimeSetupView.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A1B2C3D4E5F6A7B8C9D0E1 /* FirstTimeSetupView.swift */; };
+		734ADCE440C1D5D9D3A0D99C /* SetupGuideView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E69B31C2F890D98C333E7B8C /* SetupGuideView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +33,7 @@
 		E3F4A5B6C7D8E9F0A1B2C3D4 /* AssignmentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssignmentView.swift; sourceTree = "<group>"; };
 		E5F6A7B8C9D0E1F2A3B4C5D6 /* PeopleSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PeopleSettingsView.swift; sourceTree = "<group>"; };
 		F0A1B2C3D4E5F6A7B8C9D0E1 /* FirstTimeSetupView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FirstTimeSetupView.swift; sourceTree = "<group>"; };
+		E69B31C2F890D98C333E7B8C /* SetupGuideView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SetupGuideView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -66,6 +68,7 @@
 				E3F4A5B6C7D8E9F0A1B2C3D4 /* AssignmentView.swift */,
 				E5F6A7B8C9D0E1F2A3B4C5D6 /* PeopleSettingsView.swift */,
 				F0A1B2C3D4E5F6A7B8C9D0E1 /* FirstTimeSetupView.swift */,
+				E69B31C2F890D98C333E7B8C /* SetupGuideView.swift */,
 				B1C2D3E4F5A6B7C8D9E0F1A2 /* Info.plist */,
 			);
 			path = WeightTrack;
@@ -157,6 +160,7 @@
 				E2F3A4B5C6D7E8F9A0B1C2D3 /* AssignmentView.swift in Sources */,
 				E4F5A6B7C8D9E0F1A2B3C4D5 /* PeopleSettingsView.swift in Sources */,
 				F1A2B3C4D5E6F7A8B9C0D1E2 /* FirstTimeSetupView.swift in Sources */,
+				734ADCE440C1D5D9D3A0D99C /* SetupGuideView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
