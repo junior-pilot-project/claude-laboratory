@@ -15,6 +15,7 @@ class BluetoothManager: NSObject, ObservableObject {
     private let store = WeightStore()
     private let personStore = PersonStore()
     private var didRecordCurrentSession = false
+    private var lastLiveUpdateTime: Date = .distantPast
 
     var unassignedReadings: [WeightReading] {
         history.filter { $0.personId == nil }
@@ -160,6 +161,12 @@ class BluetoothManager: NSObject, ObservableObject {
         )
 
         DispatchQueue.main.async {
+            // Throttle live (non-stabilized) updates to 100ms to keep the main thread free
+            if !isStabilized {
+                let now = Date()
+                guard now.timeIntervalSince(self.lastLiveUpdateTime) >= 0.1 else { return }
+                self.lastLiveUpdateTime = now
+            }
             self.liveReading = reading
             if isStabilized && !self.didRecordCurrentSession {
                 self.didRecordCurrentSession = true
